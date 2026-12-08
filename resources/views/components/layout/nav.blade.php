@@ -7,9 +7,21 @@
             </a>
         </div>
 
-        <div class="flex gap-x-5">
-            <a href="/login">Sign in</a>
-            <a href="/register" class="btn">Register</a>
-        </div>
+        @guest
+            <div class="flex gap-x-5">
+                <a href="/login">Sign in</a>
+                <a href="/register" class="btn">Register</a>
+            </div>
+        @endguest
+
+        @auth
+            <div class="flex gap-x-5">
+                <form action="/logout" method="POST">
+                    @csrf
+                    <button type="submit" class="btn">Log out</button>
+                </form>
+            </div>
+        @endauth
+
     </div>
 </nav>
