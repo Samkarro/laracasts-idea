@@ -18,7 +18,7 @@
             <div class="flex gap-x-5">
                 <form action="/logout" method="POST">
                     @csrf
-                    <button type="submit" class="btn">Log out</button>
+                    <button type="submit" class="btn" data-test="logout-button">Log out</button>
                 </form>
             </div>
         @endauth

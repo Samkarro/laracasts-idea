@@ -16,7 +16,7 @@ class SessionsController extends Controller
     {
         $attributes = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'max:255'],
+            'password' => ['required', 'string', 'max:255'],
         ]);
 
         if (! Auth::attempt($attributes)) {
@@ -25,7 +25,7 @@ class SessionsController extends Controller
                 ->withErrors([
                     'password' => 'Provided credentials match no records.',
                 ])
-                ->withInput();
+                ->onlyInput('email');
         }
 
         $request->session()->regenerate();
