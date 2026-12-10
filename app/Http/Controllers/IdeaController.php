@@ -1,21 +1,32 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreIdeaRequest;
-use App\Http\Requests\UpdateIdeaRequest;
+use App\IdeaStatus;
 use App\Models\Idea;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class IdeaController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(): void
+    public function index(Request $request)
     {
-        //
+        /** @var User $user */
+        $user = Auth::user();
+        $ideas = $user
+            ->ideas()
+            ->when(in_array($request->status, IdeaStatus::values()), fn($query) => $query->where('status', $request->status))
+            ->latest()
+            ->get();
+
+        return view('idea.index', [
+            'ideas' => $ideas,
+            'statusCounts' => Idea::statusCounts($user),
+        ]);
     }
 
     /**
@@ -29,17 +40,30 @@ class IdeaController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreIdeaRequest $request): void
+    public function store(StoreIdeaRequest $request)
     {
-        //
+        /** @var User user */
+        $user = Auth::user();
+        $user->ideas()->create($request->validated());
+
+        return to_route('idea.index')->with('success', 'idea created');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Idea $idea): void
+    public function show(Idea $idea)
     {
-        //
+        /** @var User $user */
+        $user = Auth::user();
+
+        // if (!$idea->belongsTo($user)) {
+        //     return abort(404);
+        // }
+
+        return view('idea.show', [
+            'idea' => $idea
+        ]);
     }
 
     /**
@@ -53,7 +77,7 @@ class IdeaController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateIdeaRequest $request, Idea $idea): void
+    public function update(Request $request, Idea $idea): void
     {
         //
     }
@@ -61,8 +85,11 @@ class IdeaController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Idea $idea): void
+    public function destroy(Idea $idea)
     {
-        //
+        // AUTH!!!
+        $idea->delete();
+
+        return to_route('idea.index');
     }
 }

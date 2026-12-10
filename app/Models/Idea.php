@@ -29,6 +29,21 @@ class Idea extends Model
         return $this->hasMany(Step::class);
     }
 
+    /** @var User */
+    public static function statusCounts($user)
+    {
+        $statusCounts = $user->ideas()
+            ->selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
+        return collect(IdeaStatus::cases())
+            ->mapWithKeys(fn ($status) => [
+                $status->value => $statusCounts->get($status->value, 0),
+            ])
+            ->put('all', $user->ideas()->count());
+    }
+
     protected function casts(): array
     {
         return [
